@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sai Sri Harsa Talluri, Data Analyst</title>
+<meta name="description" content="Portfolio of Sai Sri Harsa Talluri, a data analyst based in Illinois who turns messy data into dashboards and tools people can use.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2325122f'/%3E%3Cpath d='M3 9h2v4H3z' fill='%2386cfff'/%3E%3Cpath d='M7 6h2v7H7z' fill='%23ffcf5c'/%3E%3Cpath d='M11 3h2v10h-2z' fill='%23ff6f52'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--night:#25122f;--deep:#1b0c23;--cream:#fff4e6;--soft:#d9c6d6;--coral:#ff6f52;--butter:#ffcf5c;--sky:#86cfff;--mint:#7fdcae;--ink:#25122f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--cream);font:17px/1.55 "Rethink Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit;text-underline-offset:.2em}
+img{max-width:100%;height:auto;display:block}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px;border-radius:4px}
+.gut{padding-inline:max(5vw,18px)}
+.in{max-width:1240px;margin-inline:auto}
+
+/* Opening screen. Script places the photo, plants and text together so they stay lined up. */
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:var(--night)}
+.photo{position:absolute;inset:0;overflow:hidden}
+.photo img,.photo canvas{position:absolute;max-width:none}
+#room{width:100%;height:100%;object-fit:cover}
+#plants{visibility:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;z-index:1}
+#scene.hot{cursor:pointer}
+#scene.drag{cursor:grabbing}
+nav{position:relative;z-index:4;display:flex;justify-content:flex-end;gap:clamp(14px,2.4vw,32px);padding-block:14px;font-weight:700}
+nav a{text-decoration:none;padding-block:9px}
+nav a:hover{text-decoration:underline}
+.intro{position:absolute;z-index:2;pointer-events:none;left:40%;right:max(5vw,18px);top:18%}
+h1{font-size:clamp(38px,5.9vw,100px);line-height:1;font-weight:800;letter-spacing:-.022em}
+.intro p{font-size:clamp(18px,1.8vw,27px);line-height:1.35;max-width:31em;margin-top:14px;color:#f0e2ea}
+.tag{position:absolute;z-index:2;transform:translateX(-50%);font-weight:700;font-size:clamp(15px,1.25vw,18px);white-space:nowrap;text-decoration:none;padding:9px 8px;line-height:1.2;opacity:0;pointer-events:none;transition:opacity .35s;text-shadow:0 1px 6px #25122f,0 0 2px #25122f}
+.tag.near,.tag.on,.tag:focus-visible{opacity:1;pointer-events:auto}
+.tag.on,.tag:hover{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--coral)}
+.play{position:absolute;z-index:3;bottom:16px;left:0;right:0;display:flex;align-items:center;gap:10px;font-size:15px;pointer-events:none}
+.play span{margin-right:auto;text-shadow:0 1px 6px #25122f}
+button{font:700 15px/1 "Rethink Sans",system-ui,sans-serif;color:var(--ink);background:var(--butter);border:0;border-radius:99px;min-height:44px;padding:0 20px;cursor:pointer;pointer-events:auto}
+button:hover{background:var(--cream)}
+.step{width:44px;padding:0;background:var(--cream);display:grid;place-items:center}
+.step:hover{background:var(--butter)}
+/* Narrow screens: photo on top, models circling below */
+.tall{min-height:740px}
+.tall .photo{bottom:auto}
+.tall .photo::after{content:"";position:absolute;inset:55% 0 -1px;background:linear-gradient(transparent,var(--night))}
+.tall .intro{left:max(5vw,18px)}
+.tall .play{justify-content:center}.tall .play span{display:none}
+.flat .tag{position:relative;opacity:1;pointer-events:auto;transform:none;display:inline-block}
+.flat #scene,.flat .play{display:none}
+.flat .intro{position:relative;left:0;right:auto;padding:30vh max(5vw,18px) 20px}
+
+/* About */
+.about{padding-block:clamp(52px,6.5vw,100px)}
+.hello{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:14px clamp(24px,4vw,64px)}
+.hello p{font-size:clamp(18px,1.6vw,23px);line-height:1.5;max-width:36em;font-weight:500}
+.hello p+p{margin-top:16px;color:var(--soft)}
+.good{margin-top:clamp(52px,6vw,88px);font-size:clamp(28px,3vw,40px)}
+.how{margin-top:26px}
+.how li{display:grid;grid-template-columns:minmax(0,4fr) repeat(3,minmax(0,3fr));gap:10px clamp(18px,2.4vw,36px);padding-block:22px;border-top:1.5px solid #5a3f66}
+.how h3 a{display:block;width:max-content;font-size:16px;font-weight:500;letter-spacing:0;color:var(--butter);padding-block:6px}
+.how b{display:block;font-size:15px;color:var(--soft);font-weight:500}
+.how p:last-child{font-weight:700}
+
+/* Projects */
+.job{color:var(--ink);background:var(--c);padding-block:clamp(44px,6vw,92px)}
+.job .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4.5vw,72px);align-items:center}
+.job:nth-of-type(even) .pic{order:2}
+.job:nth-of-type(even) .in{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.pic img{width:100%;border-radius:10px;box-shadow:0 18px 0 -8px rgba(37,18,47,.18)}
+.pic.bare img{box-shadow:none;border-radius:0}
+h2{font-size:clamp(34px,4.2vw,56px);line-height:1.04;font-weight:800;letter-spacing:-.02em}
+.lead{font-size:clamp(19px,1.7vw,23px);line-height:1.35;font-weight:500;margin-top:12px}
+.job li{padding-top:12px;margin-top:12px;border-top:1.5px solid rgba(37,18,47,.28)}
+.job ul{margin-top:10px}
+.stack{margin-top:16px;font-size:15px;font-weight:700}
+.go{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:20px;align-items:center;font-weight:700}
+.go a:first-child{background:var(--ink);color:var(--cream);text-decoration:none;border-radius:99px;padding:11px 22px}
+.go a:first-child:hover{background:#4a2a5c}
+.go a+a{padding-block:10px}
+
+/* Background */
+.bg{padding-block:clamp(56px,7vw,110px)}
+.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px clamp(24px,4vw,64px);padding-block:26px;border-top:1.5px solid #5a3f66}
+h2+.row{margin-top:32px}
+h3{font-size:clamp(21px,1.9vw,26px);line-height:1.2;font-weight:800;letter-spacing:-.015em}
+.when{color:var(--soft)}
+.row li+li,.row p+p{margin-top:10px}
+.sec+.sec{margin-top:clamp(56px,7vw,100px)}
+.row b{font-weight:700}
+.end{background:var(--coral);color:var(--ink);padding-block:clamp(56px,8vw,120px)}
+.end .mail{display:inline-block;font-size:clamp(20px,4.1vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:18px;overflow-wrap:anywhere}
+.end .go{margin-top:26px}
+@media(max-width:820px){
+ .how b{display:inline-block;width:5em}
+ .how li{gap:6px}
+ .hello,.how li,.job .in,.job:nth-of-type(even) .in,.row{grid-template-columns:minmax(0,1fr)}
+ .job:nth-of-type(even) .pic{order:0}
+}
+@media(max-width:520px){nav{justify-content:space-between;gap:8px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="photo"><img id="room" src="img/room.jpg" alt="Harsa standing with hands in pockets in a lounge, beside a round couch with plants in the middle"><canvas id="behind" aria-hidden="true"></canvas><img id="plants" src="img/plants.png" alt=""></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <nav class="gut" aria-label="Main"><a href="#about">About</a><a href="#plotpilot">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
+  <div class="intro">
+    <h1>Sai Sri Harsa Talluri</h1>
+    <p>Data Analyst based in Illinois. I clean up messy data and turn it into dashboards and tools people can use.</p>
+  </div>
+  <a class="tag" href="#plotpilot">PlotPilot</a>
+  <a class="tag" href="#stillsubbed">StillSubbed</a>
+  <a class="tag" href="#crop">Crop Booster</a>
+  <a class="tag" href="#churn">Churn study</a>
+  <a class="tag" href="#rusty">Rusty Gamers</a>
+  <a class="tag" href="#mothercare">MotherCare</a>
+  <div class="play gut"><span>Drag to spin the projects. Click a model to see the project.</span><button class="step" id="prev" type="button" aria-label="Previous project"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2 5 9l7 7"/></svg></button><button class="step" id="next" type="button" aria-label="Next project"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3"><path d="m6 2 7 7-7 7"/></svg></button><button id="mess" type="button">Scatter the data</button></div>
+</header>
+
+<section class="about gut" id="about"><div class="in">
+  <div class="hello"><h2>About</h2><div>
+    <p>I’m a data analyst with a master’s in data science from Lewis University, so yes, I have strong feelings about date formats. Across two internships, I built dashboards and reports that helped teams make decisions, and in my own projects I’ve turned messy data into web apps people can use. I work mainly with SQL, Python, Power BI and Tableau, and I’m currently looking for my next opportunity. Messy spreadsheets welcome.</p>
+    <p>Outside of work, I’m mostly playing games or watching movies. The rest of my free time belongs to my sweet tooth. I always have room for dessert, and I love exploring new sweet places. I call it field research, and the sample size keeps growing. I take the games seriously enough that one of them got its own linear programming model. It lives in Rusty Gamers, a companion site for the ones my friends and I play.</p></div></div>
+  <h2 class="good">What I’m good at</h2>
+  <ul class="how">
+    <li><h3>Cleaning messy data<a href="#plotpilot">PlotPilot</a></h3><p><b>Problem</b>Raw spreadsheets are full of errors and slow to chart.</p><p><b>Approach</b>Fix them with clear rules, and let people undo any fix.</p><p><b>Solution</b>A web app that turns a raw file into a clean dashboard.</p></li>
+    <li><h3>Finding patterns<a href="#stillsubbed">StillSubbed</a></h3><p><b>Problem</b>Repeat charges get lost across bank and card statements.</p><p><b>Approach</b>Check merchant, timing and price together.</p><p><b>Solution</b>A report of what repeats and what it costs.</p></li>
+    <li><h3>Applying machine learning<a href="#crop">Crop Booster</a></h3><p><b>Problem</b>Soil test numbers don’t say what to plant.</p><p><b>Approach</b>Train a model to match soil to suitable crops.</p><p><b>Solution</b>A tool that suggests crops from 14 soil values.</p></li>
+    <li><h3>Understanding users<a href="#churn">Churn study</a></h3><p><b>Problem</b>Users leave, and it isn’t clear who will go next.</p><p><b>Approach</b>Predict who is at risk, and cross-validate the model.</p><p><b>Solution</b>Recommendations for keeping them engaged.</p></li>
+    <li><h3>Optimizing decisions<a href="#rusty">Rusty Gamers</a></h3><p><b>Problem</b>A game offers too many production choices to compare by hand.</p><p><b>Approach</b>Treat it as a linear programming problem.</p><p><b>Solution</b>A calculator that finds the most coins an hour.</p></li>
+    <li><h3>Making information clear<a href="#mothercare">MotherCare</a></h3><p><b>Problem</b>It’s hard to tell which pregnancy symptoms are urgent.</p><p><b>Approach</b>Put urgency first, then the next step.</p><p><b>Solution</b>A demo site that sorts 20 symptoms into four levels.</p></li>
+  </ul>
+</div></section>
+
+<main>
+<section class="job gut" id="plotpilot" style="--c:var(--sky)"><div class="in">
+  <div class="pic"><img src="img/plotpilot.jpg" width="1148" height="718" alt="PlotPilot dashboard of sales data with headline totals and two trend charts"></div>
+  <div><h2>PlotPilot</h2>
+    <p class="lead">Drop in a raw CSV or Excel file and get a cleaned dataset and an interactive dashboard, with no code.</p>
+    <ul><li>Cleans and charts one million rows in about two minutes, right in the browser.</li>
+    <li>Repaired over 99% of the format and label errors injected into six test datasets, and every fix can be undone.</li>
+    <li>Scores charts on readability, insight strength and data quality, then explains each choice.</li></ul>
+    <p class="stack">Master’s project. Python, Pandas, FastAPI, React, Plotly</p>
+    <p class="go"><a href="https://kaneki9377.github.io/PlotPilot/">Open PlotPilot</a><a href="https://github.com/Kaneki9377/PlotPilot">View the code</a></p></div>
+</div></section>
+
+<section class="job gut" id="stillsubbed" style="--c:var(--cream)"><div class="in">
+  <div class="pic"><img loading="lazy" src="img/stillsubbed.jpg" width="1280" height="800" alt="StillSubbed report on sample statements, showing monthly and yearly repeat charges and a line chart"></div>
+  <div><h2>StillSubbed</h2>
+    <p class="lead">Finds the subscriptions and repeat charges hiding in bank and card statements.</p>
+    <ul><li>Reads PDF, Excel and CSV statements and combines several accounts in date order.</li>
+    <li>Spots what repeats by checking merchant, timing and price, and flags price rises.</li>
+    <li>Runs entirely in the browser, so statements never leave the computer.</li></ul>
+    <p class="stack">JavaScript, PDF.js, SheetJS</p>
+    <p class="go"><a href="https://kaneki9377.github.io/StillSubbed/">Open StillSubbed</a><a href="https://github.com/Kaneki9377/StillSubbed">View the code</a></p></div>
+</div></section>
+
+<section class="job gut" id="crop" style="--c:var(--mint)"><div class="in">
+  <div class="pic"><img loading="lazy" src="img/crop.jpg" width="1280" height="512" alt="Crop Booster home page with a seedling growing in red soil"></div>
+  <div><h2>Crop Booster</h2>
+    <p class="lead">Recommends crops that suit a farmer’s land, based on its soil.</p>
+    <ul><li>Works from 14 soil measurements, including nutrients, pH and texture.</li>
+    <li>Runs two small neural networks in the browser, one for the crop group and one for the closest matching district. The crop network reached 98.3% accuracy.</li>
+    <li>Gives the soil a fertility score out of 10.</li></ul>
+    <p class="stack">Bachelor’s project. Python, neural networks, JavaScript</p>
+    <p class="go"><a href="https://kaneki9377.github.io/Crop-Booster/">Open Crop Booster</a><a href="https://github.com/Kaneki9377/Crop-Booster">View the code</a></p></div>
+</div></section>
+
+<section class="job gut" id="churn" style="--c:var(--butter)"><div class="in">
+  <div class="pic bare"><img loading="lazy" src="img/churn.png" width="1000" height="760" alt="Ring chart built from cubes with one slice pulled away"></div>
+  <div><h2>User churn and retention</h2>
+    <p class="lead">Which users are likely to leave, and what keeps the rest?</p>
+    <ul><li>Built the features and trained a cross-validated classification model to identify users at risk.</li>
+    <li>Turned the findings into recommendations for personalized engagement and retention.</li></ul>
+    <p class="stack">Personal project. Python, Scikit-learn, Pandas, SQL</p></div>
+</div></section>
+
+<section class="job gut" id="rusty" style="--c:#c9b6ff"><div class="in">
+  <div class="pic"><img loading="lazy" src="img/rusty.jpg" width="1280" height="800" alt="Rusty Gamers home page with cards for Phasmophobia, Palworld and Aniimo"></div>
+  <div><h2>Rusty Gamers</h2>
+    <p class="lead">A companion site for the games my friends and I play.</p>
+    <ul><li>Currently covers three of our favorite games, with more to come.</li>
+    <li>The whole site, all three games included, is one file. The tough part was working out the HTML, CSS and JavaScript and fitting them together in it. There’s nothing to install, and it works offline.</li>
+    <li>A coin calculator uses linear programming to work out what each facility should make for the most coins an hour.</li>
+    <li>Searchable data on 287 Pals, 30 ghosts and 329 Aniilog entries, with progress saved on the device.</li></ul>
+    <p class="stack">HTML, CSS, JavaScript</p>
+    <p class="go"><a href="https://kaneki9377.github.io/Rusty-Gamers/">Open Rusty Gamers</a><a href="https://github.com/Kaneki9377/Rusty-Gamers">View the code</a></p></div>
+</div></section>
+
+<section class="job gut" id="mothercare" style="--c:#ffb0c4"><div class="in">
+  <div class="pic"><img loading="lazy" src="img/mothercare.jpg" width="1280" height="800" alt="MotherCare home page with a symptom search, a notice that it is a test project, and a drawing of a pregnant woman"></div>
+  <div><h2>MotherCare</h2>
+    <p class="lead">A pregnancy information site: look up a symptom, see how urgent it is and what to do next.</p>
+    <ul><li>Sorts advice on 20 symptoms into four levels, from calling an ambulance to care at home.</li>
+    <li>Includes a week calculator, emergency numbers by country, a daily checklist, a hospital bag list and a movement diary.</li>
+    <li>Keeps everything in the visitor’s own browser, with no account.</li>
+    <li>This is a demo project, not medical advice.</li></ul>
+    <p class="stack">HTML, CSS, JavaScript</p>
+    <p class="go"><a href="https://kaneki9377.github.io/MotherCare/">Open MotherCare</a><a href="https://github.com/Kaneki9377/MotherCare">View the code</a></p></div>
+</div></section>
+</main>
+
+<div class="bg gut"><div class="in">
+<section class="sec" id="experience"><h2>Experience</h2>
+  <div class="row"><div><h3>Tech Mahindra</h3><p>Data Analyst Intern, Hyderabad</p><p class="when">Jul 2024 to Oct 2024</p></div>
+  <ul><li>Built Power BI and Tableau dashboards that HR and operations teams used in stakeholder meetings.</li><li>Kept them accurate and current with SQL queries and automated Python scripts.</li><li>Turned stakeholder requirements into KPIs, slicers and filters, and cut manual work by automating data wrangling.</li><li><a href="https://drive.google.com/file/d/1CmAghS4UL7l6eAcdufgIt8IL4jb69dym/view?usp=sharing">Completion letter</a></li></ul></div>
+  <div class="row"><div><h3>Instamojo</h3><p>Data Analyst Intern, Bangalore</p><p class="when">Mar 2022 to Jan 2023</p></div>
+  <ul><li>Analyzed CRM and user engagement data with SQL and Python, and reported the key metrics that guided marketing and product decisions.</li><li>Cleaned CRM datasets to improve data quality and streamline lead qualification for sales.</li><li><a href="https://drive.google.com/file/d/1Rbom1hvy3nSd1Xn68DLX10blacqvqiQs/view?usp=sharing">Completion letter</a></li></ul></div>
+</section>
+<section class="sec" id="education"><h2>Education</h2>
+  <div class="row"><div><h3>M.S. in Data Science</h3><p class="when">Jan 2025 to Dec 2026</p></div><div><p>Lewis University, Romeoville, Illinois. GPA 3.71.</p><p>Data mining, multivariate analysis, data engineering, large-scale database storage.</p></div></div>
+  <div class="row"><div><h3>B.Tech in Computer Science and Engineering</h3><p class="when">2019 to 2023</p></div><p>Hyderabad Institute of Technology and Management, India</p></div>
+</section>
+<section class="sec" id="skills"><h2>Skills</h2>
+  <div class="row"><h3>Dashboards and charts</h3><p>Power BI, Tableau, Excel (pivot tables, lookups), Matplotlib, Seaborn</p></div>
+  <div class="row"><h3>Programming</h3><p>SQL, Python (Pandas, NumPy, Scikit-learn, TensorFlow/Keras), Java, HTML, CSS, JavaScript</p></div>
+  <div class="row"><h3>Analysis and statistics</h3><p>Data cleaning, exploratory analysis, hypothesis and A/B testing, multivariate analysis, cross-validation</p></div>
+  <div class="row"><h3>Machine learning</h3><p>Supervised learning, classification, deep learning, hyperparameter tuning</p></div>
+  <div class="row"><h3>Databases, cloud and tools</h3><p>MySQL, AWS (S3, EC2), Git, GitHub, Jupyter</p></div>
+</section>
+<section class="sec" id="leadership"><h2>Leadership and awards</h2>
+  <div class="row"><h3>Toastmasters International, Hyderabad</h3><p>Treasurer (2020–21), then Vice President of Membership (2021–22). Grew membership through campaigns, managed club finances and coordinated audits.</p></div>
+  <div class="row"><h3>Hackathon Club, HITAM</h3><p>Organizer (2021–23). Ran hackathons twice a year.</p></div>
+  <div class="row"><h3>Student Self Governance, HITAM</h3><p>Student faculty (2022–23). Taught peers data analytics, databases, and data structures and algorithms.</p></div>
+  <div class="row"><h3>Awards</h3><p>First prize, Hack Your Path 2.0 (2019). Best Idea and Best Presentation, IUCEE Poster Presentation (2020).</p></div>
+</section>
+</div></div>
+
+<footer class="end gut" id="contact"><div class="in">
+  <h2>Get in touch</h2>
+  <a class="mail" href="mailto:tallurisaisriharsa@gmail.com">tallurisaisriharsa@gmail.com</a>
+  <p class="go"><a href="https://www.linkedin.com/in/saisriharsa/">LinkedIn</a><a href="https://github.com/Kaneki9377">GitHub</a><a href="#top">Back to top</a></p>
+</div></footer>
+
+<script src="js/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),hero=$('top'),canvas=$('scene'),behind=$('behind'),room=$('room'),plants=$('plants'),intro=hero.querySelector('.intro'),photo=hero.querySelector('.photo'),btn=$('mess');
+const tags=[...document.querySelectorAll('.tag')],ids=['plotpilot','stillsubbed','crop','churn','rusty','mothercare'];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const C={coral:0xff6f52,butter:0xffcf5c,sky:0x86cfff,blue:0x3f8fe8,cream:0xfff4e6,ink:0x3a2148,mint:0x5fce97,leaf:0x36a56e,pot:0xd9623f,soil:0x5b3526,lilac:0xc9b6ff,rose:0xe8436b};
+
+// Each model is a map of "x,y,z" to a color; y is up from the plinth.
+const build=f=>{const m=new Map();f((x,y,z,c)=>m.set(x+','+y+','+z,c));
+  const out=[];for(const [k,c] of m){const [x,y,z]=k.split(',').map(Number);
+    const hidden=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].every(d=>m.has((x+d[0])+','+(y+d[1])+','+(z+d[2])));
+    if(!hidden)out.push([x,y,z,c]);}return out;};
+const models=[
+  build(p=>{[4,7,5,10,13].forEach((h,i)=>{for(let y=0;y<h;y++)for(let x=0;x<2;x++)for(let z=-1;z<2;z++)p(i*3-7+x,y,z,i==4?C.coral:i%2?C.blue:C.sky)})}),
+  build(p=>{for(let x=-6;x<=6;x++)for(let y=0;y<13;y++)for(let z=-1;z<=1;z++){let c=y>9?C.coral:C.cream;
+      if(z==1&&y<9&&y%2==1&&Math.abs(x)%2==0&&Math.abs(x)<6)c=x==2?C.coral:C.lilac;p(x,y,z,c)}
+      for(const x of[-3,3])for(let y=12;y<15;y++)p(x,y,0,C.butter)}),
+  build(p=>{for(let y=0;y<6;y++){const r=y>3?5:y>1?4:3;for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++)if(Math.abs(x)+Math.abs(z)<r*2)p(x,y,z,y==5&&Math.abs(x)<4&&Math.abs(z)<4?C.soil:C.pot)}
+      for(let y=6;y<13;y++)p(0,y,0,C.leaf);
+      for(const [y0,dx,dz,n,up] of[[8,-1,0,6,.55],[9,1,0,7,.6],[11,0,1,4,.4],[12,-1,0,4,.8],[12,1,0,3,.9]])for(let t=1;t<=n;t++){const w=Math.round(Math.sin(t/(n+.6)*Math.PI)*1.6),y=Math.round(y0+t*up-(t*t)*.03);
+        for(let s=-w;s<=w;s++)p(dx*t+dz*s,y,dz*t+dx*s,s?C.mint:C.leaf)}}),
+  build(p=>{for(let x=-7;x<=7;x++)for(let y=-7;y<=7;y++){const r=Math.hypot(x,y);if(r>7.4||r<3.3)continue;const out=x>0&&y>0;
+      for(let z=-1;z<=1;z++)out?p(x+2,y+9,z,C.coral):p(x,y+7,z,x<=0?C.cream:C.lilac)}}),
+  build(p=>{for(let y=0;y<15;y++){const r=y<10?5:[4.8,4.4,3.8,2.9,1.6][y-10];for(let x=-5;x<=5;x++)for(let z=-5;z<=5;z++){if(Math.abs(x)**3+Math.abs(z)**3>r**3+20)continue;
+      if(y<2&&(x+z+20)%4<(y?1:2))continue;
+      const face=z>=3,ax=Math.abs(x);p(x,y,z,face&&(ax==2&&y>6&&y<10||x==0&&(y==4||y==5))?C.ink:C.cream)}}}),
+  build(p=>{const big=['......#......','.....###.....','....#####....','...#######...','..#########..','.###########.','#############','#############','#############','#############','.#####.#####.','..###...###..'],
+      small=['...#...','..###..','.#####.','#######','#######','.##.##.'];
+      big.forEach((row,y)=>[...row].forEach((c,x)=>{if(c=='#')for(let z=-2;z<2;z++)p(x-6,y,z,C.rose)}));
+      small.forEach((row,y)=>[...row].forEach((c,x)=>{if(c=='#')p(x-3,y+4,2,C.cream)}))})
+];
+const plinth=[C.blue,C.coral,C.pot,C.butter,C.lilac,0xffb0c4];
+
+// Landmarks in the photo, in its own pixels (2268 x 1828)
+const PH={w:2268,h:1828,cy:1210,head:545,plants:[1270,1020,900,290]};
+// The camera that took the photo, solved from the traced edges of the marble ledge: focal length and
+// optical center in photo pixels, then position and tilt in scene units. The ledge is the ring between
+// radius LEDGE.in and LEDGE.out on the ground plane, so anything placed there sits on the marble.
+const SHOT={f:2800,px:1134,py:700,x:-44.603,y:48.273,z:222.74,pitch:-.03314,roll:-.02306};
+const LEDGE={in:33.19,out:43},TRACK={in:19,out:31}; // TRACK is the ring used on phones, where the couch is out of view
+const start=()=>{
+  let R;try{R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true})}catch(e){document.body.classList.add('flat');return}
+  R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+  const back=behind.getContext('2d'),S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,1,900),col=h=>new THREE.Color(h).convertSRGBToLinear();
+  S.add(new THREE.HemisphereLight(0xffeedd,0x4a3350,.62));
+  const sun=new THREE.DirectionalLight(0xfff0dc,.82);sun.position.set(-38,62,52);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0008;sun.shadow.normalBias=.06;
+  Object.assign(sun.shadow.camera,{left:-60,right:60,top:45,bottom:-45,near:1,far:200});S.add(sun);
+
+  // soft contact shadow under each model
+  const dot=document.createElement('canvas');dot.width=dot.height=128;const g2=dot.getContext('2d'),gr=g2.createRadialGradient(64,64,18,64,64,64);
+  gr.addColorStop(0,'rgba(10,5,12,.7)');gr.addColorStop(.55,'rgba(12,4,16,.42)');gr.addColorStop(1,'rgba(12,4,16,0)');g2.fillStyle=gr;g2.fillRect(0,0,128,128);
+  const dotTex=new THREE.CanvasTexture(dot);
+
+  const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77),GAP=2*Math.PI/models.length;
+  const geo=new THREE.BoxGeometry(.94,.94,.94),mat=new THREE.MeshLambertMaterial();
+  // a curved tile, cut from the ring, that each model stands on
+  const tile=({in:a,out:b})=>{const p=.35,h=.15*38/((a+b)/2),q=new THREE.Shape(),m=Math.PI/2;q.absarc(0,0,b-p,m-h,m+h,false);q.absarc(0,0,a+p,m+h,m-h,true);q.closePath();
+    const e=new THREE.ExtrudeGeometry(q,{depth:.5,bevelEnabled:false,curveSegments:24});e.rotateX(Math.PI/2);e.translate(0,.5,0);return e};
+  const tiles=[tile(LEDGE),tile(TRACK)];
+  const track=new THREE.Mesh(new THREE.RingGeometry(TRACK.in,TRACK.out,96),new THREE.MeshLambertMaterial({color:col(0x5a3f66)}));track.rotation.x=-Math.PI/2;track.position.y=-.05;track.receiveShadow=true;S.add(track);
+  const spots=models.map((m,g)=>{
+    const cubes=m.map(([x,y,z,c])=>({x,y,z,c,u:rnd()*2-1,v:rnd(),w:rnd()*2-1,ax:rnd()*7-3.5,ay:rnd()*7-3.5,wait:g*.09+y*.022+rnd()*.12}));
+    const mesh=new THREE.InstancedMesh(geo,mat,cubes.length);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;cubes.forEach((q,i)=>mesh.setColorAt(i,col(q.c)));
+    const disc=new THREE.Mesh(tiles[0],new THREE.MeshLambertMaterial({color:col(plinth[g])}));disc.receiveShadow=true;
+    const blob=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:dotTex,transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.renderOrder=-1;
+    S.add(mesh,disc,blob);return{g,cubes,mesh,disc,blob,x:0,z:0,hot:0,on:false}});
+
+  let w=0,h=0,ppu=8,r=38.1,fpx=1,size=.7,tall=false,rect=null;
+  const layout=()=>{
+    const b=hero.getBoundingClientRect();w=b.width;h=b.height;tall=w<760||w/h<1.02;hero.classList.toggle('tall',tall);
+    h=hero.getBoundingClientRect().height;R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    let s,x,y,cx,cy,el;const nx=intro.style;
+    if(tall){
+      const ph=Math.round(h*.47);photo.style.height=ph+'px';s=Math.max(w/700,ph/1000);
+      x=-Math.max(0,Math.min(PH.w*s-w,604*s-w/2));y=-Math.min(PH.h*s-ph,395*s);
+      nx.top=ph-34+'px';nx.left='';nx.right='';
+      const top=ph-34+intro.offsetHeight,room=h-top-74;
+      r=25;size=.85;el=.36;ppu=Math.min(w/(2*r+20),room/38);cx=w/2;cy=top+room*.62;
+    }else{
+      photo.style.height='100%';s=Math.max(w/PH.w,h/PH.h);
+      const see=h/s;x=-Math.max(0,Math.min(PH.w*s-w,1300*s-w/2));
+      y=-Math.max(0,Math.min(PH.h-see,Math.max(PH.head-92/s,PH.cy+110+150/s-see)))*s;
+      r=(LEDGE.in+LEDGE.out)/2;size=.68;fpx=SHOT.f*s;ppu=fpx/SHOT.z;cx=x+SHOT.px*s;cy=y+SHOT.py*s;
+      const left=x+870*s;nx.left=left+'px';nx.right='24px';
+      const roof=y+1108*s-12*size*fpx/(SHOT.z+r); // top of the models at the back
+      nx.top=Math.max(62,Math.min(y+590*s,roof-intro.offsetHeight-14))+'px';
+    }
+    Object.assign(room.style,{width:PH.w*s+'px',height:PH.h*s+'px',left:x+'px',top:y+'px'});
+    const [px,py,pw,ph2]=PH.plants;rect=[x+px*s,y+py*s,pw*s,ph2*s];
+    Object.assign(plants.style,{left:rect[0]+'px',top:rect[1]+'px',width:rect[2]+'px',height:rect[3]+'px',visibility:tall?'hidden':'visible'});
+    behind.style.display=tall?'none':'';behind.width=canvas.clientWidth;Object.assign(behind.style,{left:0,top:0,width:w+'px',height:h+'px'});
+    cam.aspect=w/h;
+    if(tall){const vis=h/ppu,d=vis/2/Math.tan(12*Math.PI/180);cam.fov=24;fpx=ppu*d;cam.position.set(0,Math.sin(el)*d,Math.cos(el)*d);cam.near=Math.max(1,d-120);cam.far=d+300;cam.lookAt(0,0,0)}
+    else{cam.fov=2*Math.atan(h/2/fpx)*180/Math.PI;cam.position.set(SHOT.x,SHOT.y,SHOT.z);cam.rotation.set(SHOT.pitch,0,SHOT.roll);cam.near=60;cam.far=500}
+    cam.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    track.visible=tall;spots.forEach(p=>{p.tw=tags[p.g].offsetWidth/2;p.disc.geometry=tiles[+tall];p.blob.scale.set(tall?19:16,tall?19:16,1)});R.setSize(w,h,false);
+    behind.width=canvas.width;behind.height=canvas.height;
+  };
+
+  // T runs from 0 (scattered) to END (assembled). A is the angle of the ring.
+  const END=1.75;let T=calm?END:0,goal=END,clock=0,A=.24,vel=0,aim=null,rest=0,over=false;
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=new THREE.Vector3(),one=new THREE.Vector3(),v=new THREE.Vector3();
+  const pose=dt=>{
+    clock+=dt;T+=Math.sign(goal-T)*Math.min(Math.abs(goal-T),dt*.75);
+    if(aim!=null){A+=(aim-A)*(calm?1:Math.min(1,dt*4.5));if(Math.abs(aim-A)<.002){A=aim;aim=null}}
+    else if(!drag){A+=vel*dt;vel*=Math.exp(-dt*2);rest=Math.max(0,rest-dt);if(!calm&&!over&&!rest)A+=dt*.13}
+    spots.forEach((p,i)=>{
+      p.hot+=((p.on?1:0)-p.hot)*(calm?1:Math.min(1,dt*9));const a=A+i*GAP;const m=r-(tall?0:1.6*Math.max(0,Math.sin(a))**4);p.x=Math.sin(a)*m;p.z=Math.cos(a)*m; // the photo ends just past the ledge on the right, so models lean inward there
+     
+      const near=Math.cos(a),yaw=-.2+Math.atan2(cam.position.x-p.x,cam.position.z-p.z)+(calm?0:Math.sin(clock*.55+i*1.3)*.25),c=Math.cos(yaw),s=Math.sin(yaw),lift=p.hot*1.2,g=size*(1+near*.16)*(1+p.hot*.14);one.setScalar(g);
+      p.disc.rotation.y=a;p.blob.position.set(p.x+.8,.02,p.z);
+      p.cubes.forEach((q,k)=>{let t=Math.max(0,Math.min(1,(T-q.wait)/.95));t=1-(1-t)**3;const f=1-t,lx=q.x*g,lz=q.z*g,bob=calm?0:Math.sin(clock*.8+q.u*9)*.8*f;
+        P.set((p.x+lx*c+lz*s)*t+(p.x+q.u*15)*f,((q.y+.5)*g+.5+lift)*t+(2+q.v*20+bob)*f,(p.z-lx*s+lz*c)*t+(p.z+q.w*8)*f);
+        E.set(q.ax*f+clock*.2*f,yaw*t+q.ay*f,0);Q.setFromEuler(E);M.compose(P,Q,one);p.mesh.setMatrixAt(k,M)});
+      p.mesh.instanceMatrix.needsUpdate=true;
+      v.set(p.x,0,p.z+5.4).project(cam);const t=tags[p.g];t.style.left=Math.max(p.tw+8,Math.min(w-p.tw-8,(v.x+1)/2*w))+'px';t.style.top=(1-v.y)/2*h+1+'px';t.classList.toggle('near',p.z>r*(tall?.7:.25));
+      v.set(p.x,7*g,p.z);p.k=g*fpx/v.distanceTo(cam.position);v.project(cam);p.sx=(v.x+1)/2*w;p.sy=(1-v.y)/2*h});
+    const far=p=>!tall&&p.z<-r*.3,only=f=>spots.forEach(p=>p.mesh.visible=p.disc.visible=p.blob.visible=f(p));
+    if(!tall){ // models at the back go on the canvas under the plants
+      only(far);R.render(S,cam);back.clearRect(0,0,behind.width,behind.height);back.drawImage(canvas,0,0)}
+    only(p=>!far(p));R.render(S,cam);
+  };
+
+  let drag=null,moved=0,lastX=0,lastT=0,seen=true,raf=0,prev=0;
+  const tick=t=>{raf=0;pose(Math.min(.05,(t-prev)/1000||0));prev=t;wake()};
+  const wake=()=>{if(!raf&&seen&&!document.hidden&&!calm)raf=requestAnimationFrame(tick)};
+  const still=()=>{if(calm)pose(0)};
+  const hit=e=>{const b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;return spots.filter(p=>Math.abs(x-p.sx)<8*p.k&&Math.abs(y-p.sy)<9*p.k).sort((a,c)=>c.z-a.z)[0]||null};
+  const light=p=>{over=!!p;spots.forEach(s=>{s.on=s===p;tags[s.g].classList.toggle('on',s===p)});canvas.classList.toggle('hot',!!p);still()};
+  const face=i=>{const k=.24-i*GAP;aim=k+Math.round((A-k)/(2*Math.PI))*2*Math.PI;vel=0;rest=5;still()};
+  const turn=n=>{const from=aim!=null?aim:A;aim=(Math.round((from-.24)/GAP)-n)*GAP+.24;vel=0;rest=5;still()};
+  canvas.addEventListener('pointerdown',e=>{drag={p:hit(e)};moved=0;aim=null;vel=0;lastX=e.clientX;lastT=e.timeStamp;canvas.setPointerCapture(e.pointerId);canvas.classList.add('drag')});
+  canvas.addEventListener('pointermove',e=>{if(!drag){if(e.pointerType!='touch')light(hit(e));return}const dx=e.clientX-lastX,dt=Math.max(8,e.timeStamp-lastT)/1000,da=dx/(r*ppu);moved+=Math.abs(dx);A+=da;vel=Math.max(-5,Math.min(5,da/dt));lastX=e.clientX;lastT=e.timeStamp;still()});
+  canvas.addEventListener('pointerup',e=>{const p=drag&&drag.p;drag=null;rest=2;canvas.classList.remove('drag');if(e.pointerType=='touch')light(null);if(p&&moved<6)$(ids[p.g]).scrollIntoView()});
+  canvas.addEventListener('pointercancel',()=>{drag=null;canvas.classList.remove('drag')});
+  canvas.addEventListener('pointerleave',()=>{if(!drag)light(null)});
+  tags.forEach((t,i)=>{const p=spots[i];t.addEventListener('pointerenter',()=>light(p));t.addEventListener('pointerleave',()=>light(null));
+    t.addEventListener('focus',()=>{if(t.matches(':focus-visible'))face(i);light(p)});t.addEventListener('blur',()=>light(null))});
+  $('prev').addEventListener('click',()=>turn(-1));$('next').addEventListener('click',()=>turn(1));
+  btn.addEventListener('click',()=>{goal=goal?0:END;if(calm)T=goal;btn.textContent=goal?'Scatter the data':'Tidy it up';calm?pose(0):wake()});
+  const seeing=new IntersectionObserver(e=>{seen=e[0].isIntersecting;prev=performance.now();wake()});seeing.observe(hero);
+  document.addEventListener('visibilitychange',()=>{prev=performance.now();wake()});
+  const sizing=new ResizeObserver(()=>{layout();pose(0)});sizing.observe(hero);
+  document.fonts&&document.fonts.ready.then(()=>{layout();pose(0)});
+  layout();pose(0);wake();
+};
+window.THREE?start():document.body.classList.add('flat');
+}
+</script>
+</body>
+</html>
