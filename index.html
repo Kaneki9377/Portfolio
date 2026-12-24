@@ -301,16 +301,17 @@ const start=()=>{
   const tiles=[tile(LEDGE),tile(TRACK)];
   const track=new THREE.Mesh(new THREE.RingGeometry(TRACK.in,TRACK.out,96),new THREE.MeshLambertMaterial({color:col(0x5a3f66)}));track.rotation.x=-Math.PI/2;track.position.y=-.05;track.receiveShadow=true;S.add(track);
   const spots=models.map((m,g)=>{
-    const cubes=m.map(([x,y,z,c])=>({x,y,z,c,u:rnd()*2-1,v:rnd(),w:rnd()*2-1,ax:rnd()*7-3.5,ay:rnd()*7-3.5,wait:g*.09+y*.022+rnd()*.12}));
-    const mesh=new THREE.InstancedMesh(geo,mat,cubes.length);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;cubes.forEach((q,i)=>mesh.setColorAt(i,col(q.c)));
+    const cubes=m.map(([x,y,z,c])=>({x,y,z,c,u:rnd()*2-1,v:rnd(),far:rnd()**.6,spin:0,nx:0,ny:0,turn:rnd()*2*Math.PI,speed:.1+rnd()*.22,ax:rnd()*7-3.5,ay:rnd()*7-3.5,wait:g*.09+y*.022+rnd()*.12}));
+    // two copies: a cube shows in one of them, depending on whether it is behind the plants or in front
+    const [mesh,rear]=[0,1].map(()=>{const m=new THREE.InstancedMesh(geo,mat,cubes.length);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;cubes.forEach((q,i)=>m.setColorAt(i,col(q.c)));return m});
     const disc=new THREE.Mesh(tiles[0],new THREE.MeshLambertMaterial({color:col(plinth[g])}));disc.receiveShadow=true;
     const blob=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:dotTex,transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.renderOrder=-1;
-    S.add(mesh,disc,blob);return{g,cubes,mesh,disc,blob,x:0,z:0,hot:0,on:false}});
+    S.add(mesh,rear,disc,blob);return{g,cubes,mesh,rear,disc,blob,x:0,z:0,hot:0,warm:0,on:false}});
 
-  let w=0,h=0,ppu=8,r=38.1,fpx=1,size=.7,tall=false,rect=null;
+  let w=0,h=0,ppu=8,r=38.1,fpx=1,sharp=2,area=[0,0,1,1],size=.7,wide=22,high=20,tall=false,rect=null;
   const layout=()=>{
     const b=hero.getBoundingClientRect();w=b.width;h=b.height;tall=w<760||w/h<1.02;hero.classList.toggle('tall',tall);
-    h=hero.getBoundingClientRect().height;R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    h=hero.getBoundingClientRect().height;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));
     let s,x,y,cx,cy,el;const nx=intro.style;
     if(tall){
       const ph=Math.round(h*.47);photo.style.height=ph+'px';s=Math.max(w/700,ph/1000);
@@ -318,6 +319,7 @@ const start=()=>{
       nx.top=ph-34+'px';nx.left='';nx.right='';
       const top=ph-34+intro.offsetHeight,room=h-top-74;
       r=25;size=.85;el=.36;ppu=Math.min(w/(2*r+20),room/38);cx=w/2;cy=top+room*.62;
+      wide=14;high=Math.max(10,Math.min(22,(cy-top-10)/ppu/Math.cos(el)-wide*Math.sin(el)));
     }else{
       photo.style.height='100%';s=Math.max(w/PH.w,h/PH.h);
       const see=h/s;x=-Math.max(0,Math.min(PH.w*s-w,1300*s-w/2));
@@ -326,45 +328,56 @@ const start=()=>{
       const left=x+870*s;nx.left=left+'px';nx.right='24px';
       const roof=y+1108*s-12*size*fpx/(SHOT.z+r); // top of the models at the back
       nx.top=Math.max(62,Math.min(y+590*s,roof-intro.offsetHeight-14))+'px';
+      // the cloud fills the space between the plants and the intro
+      wide=27;high=Math.max(12,Math.min(24,(y+1165*s-parseFloat(nx.top)-intro.offsetHeight-22)*(SHOT.z+12)/fpx));
     }
     Object.assign(room.style,{width:PH.w*s+'px',height:PH.h*s+'px',left:x+'px',top:y+'px'});
     const [px,py,pw,ph2]=PH.plants;rect=[x+px*s,y+py*s,pw*s,ph2*s];
     Object.assign(plants.style,{left:rect[0]+'px',top:rect[1]+'px',width:rect[2]+'px',height:rect[3]+'px',visibility:tall?'hidden':'visible'});
-    behind.style.display=tall?'none':'';behind.width=canvas.clientWidth;Object.assign(behind.style,{left:0,top:0,width:w+'px',height:h+'px'});
+    behind.style.display=tall?'none':'';
     cam.aspect=w/h;
     if(tall){const vis=h/ppu,d=vis/2/Math.tan(12*Math.PI/180);cam.fov=24;fpx=ppu*d;cam.position.set(0,Math.sin(el)*d,Math.cos(el)*d);cam.near=Math.max(1,d-120);cam.far=d+300;cam.lookAt(0,0,0)}
     else{cam.fov=2*Math.atan(h/2/fpx)*180/Math.PI;cam.position.set(SHOT.x,SHOT.y,SHOT.z);cam.rotation.set(SHOT.pitch,0,SHOT.roll);cam.near=60;cam.far=500}
     cam.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);cam.updateProjectionMatrix();cam.updateMatrixWorld();
     track.visible=tall;spots.forEach(p=>{p.tw=tags[p.g].offsetWidth/2;p.disc.geometry=tiles[+tall];p.blob.scale.set(tall?19:16,tall?19:16,1)});R.setSize(w,h,false);
-    behind.width=canvas.width;behind.height=canvas.height;
+    const k=canvas.width/w,ax=Math.max(0,Math.floor(rect[0]-150*rect[2]/900)),ay=Math.max(0,Math.floor(parseFloat(nx.top)||0));
+    const aw=Math.ceil(w-ax),ah=Math.min(Math.ceil(h-ay),Math.ceil(rect[1]+rect[3]-ay+30));area=[ax*k,ay*k,aw*k,ah*k].map(Math.round);
+    behind.width=area[2];behind.height=area[3];Object.assign(behind.style,{left:ax+'px',top:ay+'px',width:area[2]/k+'px',height:area[3]/k+'px'});
   };
 
   // T runs from 0 (scattered) to END (assembled). A is the angle of the ring.
-  const END=1.75;let T=calm?END:0,goal=END,clock=0,A=.24,vel=0,aim=null,rest=0,over=false;
-  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=new THREE.Vector3(),one=new THREE.Vector3(),v=new THREE.Vector3();
+  const END=1.95;const TAU=2*Math.PI;let want=0,pace=0,cruise=0,T=calm?END:0,goal=END,clock=0,A=.24,vel=0,aim=null,rest=0,over=false;
+  const M=new THREE.Matrix4(),none=new THREE.Matrix4().makeScale(0,0,0),Q=new THREE.Quaternion(),stand=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),E=new THREE.Euler(),P=new THREE.Vector3(),one=new THREE.Vector3(),v=new THREE.Vector3();
   const pose=dt=>{
-    clock+=dt;T+=Math.sign(goal-T)*Math.min(Math.abs(goal-T),dt*.75);
+    clock+=dt;want+=((goal>T?.8:goal<T?-.8:0)-want)*Math.min(1,dt*11);pace+=(want-pace)*Math.min(1,dt*11);T=Math.max(0,Math.min(END,T+pace*dt));
     if(aim!=null){A+=(aim-A)*(calm?1:Math.min(1,dt*4.5));if(Math.abs(aim-A)<.002){A=aim;aim=null}}
-    else if(!drag){A+=vel*dt;vel*=Math.exp(-dt*2);rest=Math.max(0,rest-dt);if(!calm&&!over&&!rest)A+=dt*.13}
+    else if(!drag){A+=vel*dt;vel*=Math.exp(-dt*2);rest=Math.max(0,rest-dt);cruise+=((calm||over||rest?0:.13)-cruise)*Math.min(1,dt*6);A+=dt*cruise}else cruise=0;
     spots.forEach((p,i)=>{
-      p.hot+=((p.on?1:0)-p.hot)*(calm?1:Math.min(1,dt*9));const a=A+i*GAP;const m=r-(tall?0:1.6*Math.max(0,Math.sin(a))**4);p.x=Math.sin(a)*m;p.z=Math.cos(a)*m; // the photo ends just past the ledge on the right, so models lean inward there
+      p.warm+=((p.on?1:0)-p.warm)*(calm?1:Math.min(1,dt*14));p.hot+=(p.warm-p.hot)*(calm?1:Math.min(1,dt*14));const a=A+i*GAP;const m=r-(tall?0:1.6*Math.max(0,Math.sin(a))**4);p.x=Math.sin(a)*m;p.z=Math.cos(a)*m; // the photo ends just past the ledge on the right, so models lean inward there
      
-      const near=Math.cos(a),yaw=-.2+Math.atan2(cam.position.x-p.x,cam.position.z-p.z)+(calm?0:Math.sin(clock*.55+i*1.3)*.25),c=Math.cos(yaw),s=Math.sin(yaw),lift=p.hot*1.2,g=size*(1+near*.16)*(1+p.hot*.14);one.setScalar(g);
+      const near=Math.cos(a),yaw=-.2+Math.atan2(cam.position.x-p.x,cam.position.z-p.z)+(calm?0:Math.sin(clock*.55+i*1.3)*.25),c=Math.cos(yaw),s=Math.sin(yaw),lift=p.hot*1.2,g=size*(1+near*.16)*(1+p.hot*.14);one.setScalar(g);stand.setFromAxisAngle(up,yaw);
       p.disc.rotation.y=a;p.blob.position.set(p.x+.8,.02,p.z);
-      p.cubes.forEach((q,k)=>{let t=Math.max(0,Math.min(1,(T-q.wait)/.95));t=1-(1-t)**3;const f=1-t,lx=q.x*g,lz=q.z*g,bob=calm?0:Math.sin(clock*.8+q.u*9)*.8*f;
-        P.set((p.x+lx*c+lz*s)*t+(p.x+q.u*15)*f,((q.y+.5)*g+.5+lift)*t+(2+q.v*20+bob)*f,(p.z-lx*s+lz*c)*t+(p.z+q.w*8)*f);
-        E.set(q.ax*f+clock*.2*f,yaw*t+q.ay*f,0);Q.setFromEuler(E);M.compose(P,Q,one);p.mesh.setMatrixAt(k,M)});
-      p.mesh.instanceMatrix.needsUpdate=true;
+      p.cubes.forEach((q,k)=>{let t=Math.max(0,Math.min(1,(T-q.wait)/1.1));t=t*t*t*(t*(t*6-15)+10);const f=1-t,lx=q.x*g,lz=q.z*g,bob=calm?0:Math.sin(clock*.8+q.u*9)*.7;
+        // scattered cubes share one cloud over the plants and keep circling in it
+        const o=q.turn+clock*(.13+q.speed),d=q.far*wide,cy=4+q.v*(high-5)*(1-.4*q.far*q.far)+bob;
+        P.set((p.x+lx*c+lz*s)*t+Math.sin(o)*d*f,((q.y+.5)*g+.5+lift)*t+cy*f,(p.z-lx*s+lz*c)*t+Math.cos(o)*d*f);
+        q.spin+=dt*.5*f;
+        // tumble home to the nearest full turn, chosen while loose so it can't change on the way
+        if(f){const ex=q.ax+q.spin,ey=q.ay+q.spin*.7;if(!t){q.nx=Math.round(ex/TAU)*TAU;q.ny=Math.round(ey/TAU)*TAU}E.set(ex*f+q.nx*t,ey*f+(q.ny+yaw)*t,0);Q.setFromEuler(E)}else Q.copy(stand);M.compose(P,Q,one);const b=!tall&&(t>.5?p.z<-r*.3:P.z<-r*.3);p.mesh.setMatrixAt(k,b?none:M);if(!tall)p.rear.setMatrixAt(k,b?M:none)});
+      p.mesh.instanceMatrix.needsUpdate=p.rear.instanceMatrix.needsUpdate=true;
       v.set(p.x,0,p.z+5.4).project(cam);const t=tags[p.g];t.style.left=Math.max(p.tw+8,Math.min(w-p.tw-8,(v.x+1)/2*w))+'px';t.style.top=(1-v.y)/2*h+1+'px';t.classList.toggle('near',p.z>r*(tall?.7:.25));
       v.set(p.x,7*g,p.z);p.k=g*fpx/v.distanceTo(cam.position);v.project(cam);p.sx=(v.x+1)/2*w;p.sy=(1-v.y)/2*h});
-    const far=p=>!tall&&p.z<-r*.3,only=f=>spots.forEach(p=>p.mesh.visible=p.disc.visible=p.blob.visible=f(p));
+    const far=p=>!tall&&p.z<-r*.3,only=(f,rear)=>spots.forEach(p=>{p.mesh.visible=!rear;p.rear.visible=rear;p.disc.visible=p.blob.visible=f(p)});
     if(!tall){ // models at the back go on the canvas under the plants
-      only(far);R.render(S,cam);back.clearRect(0,0,behind.width,behind.height);back.drawImage(canvas,0,0)}
-    only(p=>!far(p));R.render(S,cam);
+      only(far,true);R.render(S,cam);back.clearRect(0,0,behind.width,behind.height);back.drawImage(canvas,...area,0,0,area[2],area[3])}
+    only(p=>!far(p),false);R.render(S,cam);
   };
 
   let drag=null,moved=0,lastX=0,lastT=0,seen=true,raf=0,prev=0;
-  const tick=t=>{raf=0;pose(Math.min(.05,(t-prev)/1000||0));prev=t;wake()};
+  let slow=0,frames=0;
+  const pacing=ms=>{if(ms>100)return;frames++;slow+=ms;if(frames<45)return;const avg=slow/frames;frames=slow=0;
+    if(avg>21&&Math.min(devicePixelRatio||1,sharp)>1){sharp=Math.max(1,Math.min(devicePixelRatio||1,sharp)-.5);layout()}};
+  const tick=t=>{raf=0;const ms=t-prev||0;pacing(ms);pose(Math.min(.05,ms/1000));prev=t;wake()};
   const wake=()=>{if(!raf&&seen&&!document.hidden&&!calm)raf=requestAnimationFrame(tick)};
   const still=()=>{if(calm)pose(0)};
   const hit=e=>{const b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;return spots.filter(p=>Math.abs(x-p.sx)<8*p.k&&Math.abs(y-p.sy)<9*p.k).sort((a,c)=>c.z-a.z)[0]||null};
